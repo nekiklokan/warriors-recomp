@@ -5,23 +5,21 @@
     "name": "The Warriors Recomp",
     "repo": "nekiklokan/warriors-recomp",
     "repo_url": "https://github.com/nekiklokan/warriors-recomp",
-    "pages_url": "https://nekiklokan.github.io/warriors-recomp/",
+    "pages_url": "https://nekiklokan.github.io/warriors-recomp/coverage/",
     "target": "EUR + USA Xbox (Title ID 5454009B)",
     "license": "MIT"
   },
   "commit": {
-    "sha": "2870f835f13d842557812db57cd1dae87ec63c75",
-    "short_sha": "2870f83",
-    "date": "2026-12-22T19:07:57+01:00",
+    "sha": "ff4690a1150b5d1275f1193ac4699d71a66a2c0e",
+    "short_sha": "ff4690a",
+    "date": "2026-12-22T23:58:44+01:00",
     "ref": "main",
     "ref_type": "branch",
-    "commit_url": "https://github.com/nekiklokan/warriors-recomp/commit/2870f835f13d842557812db57cd1dae87ec63c75"
+    "commit_url": "https://github.com/nekiklokan/warriors-recomp/commit/ff4690a1150b5d1275f1193ac4699d71a66a2c0e"
   },
   "tags": {
     "latest": "v0.4.1",
-    "at_head": [
-      "v0.4.1"
-    ],
+    "at_head": [],
     "all": [
       "v0.1.1",
       "v0.1.2",
@@ -112,10 +110,10 @@
   },
   "tracked": {
     "source": "git ls-files",
-    "file_count": 197,
-    "text_file_count": 185,
-    "binary_file_count": 12,
-    "line_count": 60264,
+    "file_count": 210,
+    "text_file_count": 192,
+    "binary_file_count": 18,
+    "line_count": 66303,
     "modules": [
       {
         "id": "recompiler",
@@ -361,7 +359,7 @@
         "file_count": 10,
         "text_file_count": 10,
         "binary_file_count": 0,
-        "line_count": 5160,
+        "line_count": 5209,
         "coverage_status": "not_applicable",
         "coverage": null
       },
@@ -371,10 +369,10 @@
         "description": "README, roadmap, contributing, changelog, build and provenance docs, Linux launcher docs, screenshots, licenses, and repo metadata.",
         "coverage_scope": "non_runtime",
         "scope_note": "Not applicable to LLVM C++ line coverage: group is Markdown docs, screenshots/banners/media, licenses, and repository metadata.",
-        "file_count": 37,
-        "text_file_count": 25,
-        "binary_file_count": 12,
-        "line_count": 3596,
+        "file_count": 50,
+        "text_file_count": 32,
+        "binary_file_count": 18,
+        "line_count": 9586,
         "coverage_status": "not_applicable",
         "coverage": null
       }
