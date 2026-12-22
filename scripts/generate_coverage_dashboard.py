@@ -430,8 +430,9 @@ def repo_slug(root: Path) -> str:
 
 
 def pages_url_for(slug: str) -> str:
+    """Public URL of the coverage dashboard (staged under /coverage/ by the Pages workflow)."""
     owner, repo = slug.split("/", 1)
-    return f"https://{owner.lower()}.github.io/{repo.lower()}/"
+    return f"https://{owner.lower()}.github.io/{repo.lower()}/coverage/"
 
 
 def collect_git_metadata(root: Path, slug: str) -> dict[str, Any]:
