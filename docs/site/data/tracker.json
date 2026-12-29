@@ -361,6 +361,14 @@
   ],
   "evidence": [
     {
+      "id": "windows_smoke_v042",
+      "check": "Windows live smoke on the exact downloaded v0.4.2 zip (EUR)",
+      "result": "tutorial reached · F8 audio watch armed · exit 0 · 0 error lines",
+      "status": "archive",
+      "status_label": "V0.4.2 VERIFIED",
+      "note": "Extracted the downloaded zip, reached title -> Coney Island tutorial, armed F8 audio watch (dsound mixing), clean WM_CLOSE exit 0; 786 log lines, 0 error lines. Clean development Warriors.dll placed beside the exe to skip the local compile step."
+    },
+    {
       "id": "build",
       "check": "Clean Release build (v0.4.2)",
       "result": "504 / 504 edges · 0 errors · 79 baseline warning lines",
@@ -482,7 +490,7 @@
     },
     {
       "id": "windows_smoke",
-      "check": "Windows live smoke on the exact v0.4.1 zip",
+      "check": "Windows live smoke on the exact v0.4.1 zip (v0.4.1 host)",
       "result": "24/24 checks EUR · 24/24 checks USA",
       "status": "archive",
       "status_label": "V0.4.1 VERIFIED",
@@ -566,7 +574,7 @@
     {
       "id": "alpha",
       "title": "Alpha scope",
-      "text": "v0.4.2 is an alpha / experimental release. Verified play is title -> menus -> Coney Island tutorial plus focused graphics, movie, savestate and texture checks; v0.4.2's DirectSound/XACT mixer fix is covered by the regression harness and audio suite, not by ear. Not a finished port; visual and audio quirks remain."
+      "text": "v0.4.2 is an alpha / experimental release. Verified play is title -> menus -> Coney Island tutorial plus focused graphics, movie, savestate and texture checks; v0.4.2's DirectSound/XACT mixer fix is covered by the regression harness, audio suite and a live tutorial smoke, not by ear. Not a finished port; visual and audio quirks remain."
     },
     {
       "id": "title-f5",
