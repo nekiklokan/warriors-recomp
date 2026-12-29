@@ -1,6 +1,6 @@
 # Building and technical notes
 
-Build, packaging, test and reference notes for the v0.4.1 alpha release. Windows host code and behavior are unchanged from v0.4.0; v0.4.1 adds the experimental Linux Wine/Proton launch layer (`linux/run-warriors.sh`, see [linux/README.md](../linux/README.md)). For running the game see [README.md](../README.md); for provenance see [docs/PROVENANCE.md](PROVENANCE.md).
+Build, packaging, test and reference notes for the v0.4.2 alpha release. v0.4.2 fixes the DirectSound/XACT mixer in the Windows host (issue #1: live/2D looping effects cut on XACT stops, post-movie stream silence); v0.4.1 added the experimental Linux Wine/Proton launch layer (`linux/run-warriors.sh`, see [linux/README.md](../linux/README.md)). For running the game see [README.md](../README.md); for provenance see [docs/PROVENANCE.md](PROVENANCE.md).
 
 ## Building from source
 
@@ -21,7 +21,7 @@ cmake --build out\build_final\release --target Warriors Warriors_code -j 16
 
 Clean build results:
 
-- v0.4.1 (fresh `git archive` extract, host source identical to v0.4.0): 504 of 504 edges, exit 0, 0 errors, 79 warning lines (Dear ImGui 72, SDL3 5, `sdk/runtime/cpu/dispatch.cpp` 2), 0 in changed files; 156 compared files byte-identical. v0.4.0 (`5c28e9b`): 504 of 504, 0 errors, 79 warning lines, 160 files byte-identical. v0.3.0/v0.2.0: 502 of 502, 79 warning lines.
+- v0.4.2 (fresh `git archive` extract of the fixed tree): 504 of 504 edges, exit 0, 0 errors, 79 warning lines (Dear ImGui 72, SDL3 5, `sdk/runtime/cpu/dispatch.cpp` 2), 0 in changed files; codegen counts unchanged (27,262 mapped functions, 1,160,290 instructions, 3,812,283 code bytes, 128 partitions, 191 SEH functions, 3 EH continuations). v0.4.1 (host source identical to v0.4.0): 504 of 504, 0 errors, 79 warning lines, 156 compared files byte-identical. v0.4.0 (`5c28e9b`): 504 of 504, 0 errors, 79 warning lines, 160 files byte-identical. v0.3.0/v0.2.0: 502 of 502, 79 warning lines.
 - EUR codegen (Title ID `5454009B`, entry `00347897`, kernel thunk `0040FB20`): 27,262 mapped functions, 1,160,290 instructions, 3,812,283 code bytes (of 6,027,720), 428 jump tables, 128 partitions, 191 SEH functions, 3 EH continuations, 621 traps (all in library sections, none in `.text`), 175,643 resume points mapped to 190,720 owner entries (15,077 shared). Counts are unchanged since v0.2.0 and recorded in [docs/recompilation-manifest.json](recompilation-manifest.json). `Warriors.dll` links CRT-free (`/nodefaultlib`); its only dependent module is `Warriors.exe`. Independent clean builds are not bit-identical (PE timestamp, PDB path, anonymous-namespace identifiers and path-dependent `.text` relocation bytes differ).
 
 ## Host-only layout and first-run build
@@ -32,15 +32,16 @@ On first launch `Warriors.exe` reads `default.xbe`, runs `xbe_recomp` locally, c
 
 ## Release artifacts
 
-| Module (v0.4.1) | Bytes | SHA-256 |
+| Module (v0.4.2) | Bytes | SHA-256 |
 |---|---:|---|
-| `Warriors.exe` (shipped) | 6,704,640 | `a61c621cf938fad7a7ac7c7ab7e0528cb90a6d97990c0a8550f1a1e7fe5e4249` |
-| `Warriors.dll` (clean development build, not shipped) | 42,852,352 | `0dcb9a173406848c2b983cddabcee28ae19a8e086487873103fb327be68e374a` |
-| `compiler\Warriors.lib` (shipped; identical to v0.4.0) | 61,002 | `37c7379529b58f74b971d3b36d9a978e7fb024c8427a470cf424eeef17002cb2` |
-| `compiler\xbe_recomp.exe` (shipped) | 1,076,224 | `e96c274592a9e406cd069510395d97c7cb9273b885bf22f0ed5c939d822a68a9` |
+| `Warriors.exe` (shipped) | 6,705,664 | `ceb8f78212d0210784ba8490bb8cf57a29a3a472464de6a6a2aacba5209f0662` |
+| `Warriors.dll` (clean development build, not shipped) | 42,852,352 | `8ec824afad8783f7c46981c27c2a36b04f8e32e69b01671d9dfcf0d9614fcd3e` |
+| `compiler\Warriors.lib` (shipped; identical to v0.4.1/v0.4.0) | 61,002 | `37c7379529b58f74b971d3b36d9a978e7fb024c8427a470cf424eeef17002cb2` |
+| `compiler\xbe_recomp.exe` (shipped) | 1,076,224 | `22a5f7ddbb5a22b3978fd0b963ad37ba3137e0029973b688177096d99ed5944e` |
 | `fsr/rcas.hlsl` (shipped) | 1,662 | `a048de2fc8c6e82bf0dfd08a98d31ca8efb89b35ebd9eb24ad3dcd6b5f3e5274` |
 
-- `Warriors-v0.4.1-host.zip`: 73,070,582 bytes, SHA-256 `c5ad096a04aa8e06ec41a190233ee3dc37df4b03c91c8e8ada73e46b612980b7`, 35 entries (script mode 0644). `Warriors-v0.4.1-host.tar.gz`: 73,071,036 bytes, SHA-256 `bd540bf040d8e4492170cb2ca0446f142ca6cc64a6f1c7eec4cd259e560c97a6`, the same 34 files plus 11 directories, deterministic tar + gzip, script mode 0755. `SHA256SUMS.txt`: 187 bytes, CRLF, both archives.
+- `Warriors-v0.4.2-host.zip`: 73,065,769 bytes, SHA-256 `79be85d97cc98c22d1d11d401df70dc25d86aff64a92187f81f8161b49c39752`, 35 entries (script mode 0644). `Warriors-v0.4.2-host.tar.gz`: 73,066,384 bytes, SHA-256 `d782531ae10b31951db9997f47dc8a3c36fae81de23dbe0927003d5f3b2edf67`, the same 34 files plus 11 directories, deterministic tar + gzip, script mode 0755. `SHA256SUMS.txt`: 187 bytes, CRLF, both archives.
+- v0.4.1: `Warriors-v0.4.1-host.zip` 73,070,582 bytes `c5ad096a04aa8e06ec41a190233ee3dc37df4b03c91c8e8ada73e46b612980b7` (34 files + `linux/`), `Warriors-v0.4.1-host.tar.gz` 73,071,036 bytes `bd540bf040d8e4492170cb2ca0446f142ca6cc64a6f1c7eec4cd259e560c97a6`, `Warriors.exe` 6,704,640 bytes `a61c621cf938fad7a7ac7c7ab7e0528cb90a6d97990c0a8550f1a1e7fe5e4249`.
 - v0.4.0: `Warriors-v0.4.0-host.zip` 73,042,792 bytes `f8607d785568c8e6ed4c42617bc722c4dced83e367c9f331323df1273bbe3b71` (33 entries; `Warriors.exe` `ceb95382f874e4413ad74f9d921951b4194857d25f74a578c82c3ca0ae973a61`; development `Warriors.dll` `824417e9d359d05cc82ef66d795f4b2fa71ae005f6617bccb30804c73a8f4e17`; `xbe_recomp.exe` `3ece9409df02dde0b6f32054e0fee1c28c32ceb59c56388381f2f332383b8c7d`).
 - v0.3.0: `Warriors-v0.3.0-host.zip` 72,931,540 bytes `81b0c4007352aac202245a0a9996bdfdce399e10c823e937e9dcc3f5df2c861e` (`Warriors.exe` 6,407,168 bytes `e49d09883bd47c637bb24ee544536aaccb0c929abde0bdf23b7d39798bbdc58a`). v0.2.0: `Warriors-v0.2.0-host.zip` 72,918,915 bytes `7f7506d4140ec9b7bd06f1eef01c8ca07eca5fdc3b43a62b26d9ad2022ad7e53` (`Warriors.exe` 6,382,592 bytes `a558705c101f8b9dd3dc62036cbf834869c1aceb2021acc255bfcaf608f2e87b`). v0.1.x hashes are in [CHANGELOG.md](../CHANGELOG.md).
 
@@ -48,6 +49,7 @@ On first launch `Warriors.exe` reads `default.xbe`, runs `xbe_recomp` locally, c
 
 Development-time harnesses (not all committed; the Linux mock suite and CI are in the repository):
 
+- v0.4.2 audio mixer regression: 7 checks fail on the old mixer and 53/53 pass after the fix; existing M4/audio suite re-run on the fixed audio object: 1,020 pass / 0 fail.
 - Snapshot/runtime: M0 172/0 (1 observation), M1 597/0, M3 2,328/0, M4 3,282/0, audio 1,020/0. Present/settings/regions: `PRESENT_HELPERS` 96/0, `SETTINGS_TEST` 180/0 (113 in v0.3.0), `REGION_TEST` 78/0, `MOVIE_HD_TEST` 245/0. Texture: `TEXTUREPACK` 3,118/0, `TEXTUREDUMPER` 155/0, runtime relist 29/0, factory/cursor PASS. Extra white-box harnesses for coverage: `x86_ops` 68/0, `texture.cpp` 2,472/0, `vertex.cpp` 279/0, `pc_prompts.cpp` 754/0, kernel-extra 918/0, XNet-extra 411/0 twice, D3D8/DirectSound extra 1,595/0.
 - Tools: 55-case extra tools suite (33 recompiler + 22 symbols invocations). `xbe_recomp` full EUR codegen parity: 27,262 functions, 1,160,290 instructions, 135/135 generated files identical to the v0.4.0 tree. `xbe_symbols` baseline: 179/243 functions, 10/12 data.
 - Linux: `bash -n`, `sh -n`, `dash -n`, `shellcheck -s sh linux/run-warriors.sh` and `shellcheck -s bash scripts/test_linux_launcher.sh` (ShellCheck 0.9.0 clean), `bash scripts/test_linux_launcher.sh` (mock runtimes only; 245 passed / 0 failed); `.github/workflows/linux-launcher.yml` runs these on Ubuntu. Site: `python scripts/generate_coverage_dashboard.py --validate docs/dashboard/data/coverage.json --svg docs/dashboard/data/overall-progress.svg --against-repo`, `node --check docs/site/site.js`, `node --check docs/site/tools/sync_fallback.mjs`, `node docs/site/tools/sync_fallback.mjs`.
@@ -62,7 +64,7 @@ Development-time harnesses (not all committed; the Linux mock suite and CI are i
 
 ## Coverage measurement
 
-LLVM source-based line coverage on v0.4.1 code at commit `6a73d19` (C++ identical to the v0.4.1 release): **28,689 / 31,698 executable lines (90.5%)** across 11 of 15 tracked module groups.
+LLVM source-based line coverage on v0.4.1 code at commit `6a73d19` (v0.4.2 changes only the DirectSound/XACT mixer and was not re-measured): **28,689 / 31,698 executable lines (90.5%)** across 11 of 15 tracked module groups.
 
 | Module | Covered / total mapped executable lines | Percent | Status |
 | --- | ---: | ---: | --- |
@@ -81,7 +83,7 @@ LLVM source-based line coverage on v0.4.1 code at commit `6a73d19` (C++ identica
 
 - Method: clang 22.1.0-rc3 `-fprofile-instr-generate -fcoverage-mapping`, llvm-profdata/llvm-cov 22.1.8 LCOV. A fresh instrumented live host built from all 57 tracked runtime/game `.cpp` files (56 mapped; `src/game/hooks.cpp` is comment-only) plus 21 mapped headers (77 mapped runtime/game files; 8 `recompiler` files; 1 `tools-symbols` file) provides each file's canonical mapped executable-line set. Hits are unioned across all measured binaries; the live host ran 71 real Windows sessions (EUR + USA, real GPU) plus the harnesses and tool runs under [Tests](#tests).
 - Limits: only the 11 measured code/tool modules count, and all 11 remain `partial`. `xdk/bink.cpp` stays 0/36 (host override lines unreachable in the current config); `gpu/d3d12.cpp` 2,692/3,644, `gpu/shaders.cpp` 601/770 and `kernel/boot.cpp` 56/148 leave defensive/error and rare GPU paths uncovered. Two of the 71 live sessions are logged `ok=false` only from harness assertion-label bugs (valid clean runs; profiles included). HLSL shader sources under `gpu/fsr/` and template-only FSR headers are excluded from mapped executable-line totals. Live hits vary slightly with interaction and resize.
-- Not counted: `sdk-harness` is `untracked` (Linux-only, not built on Windows); `sdk-config`, `coverage-ci` and `docs` are `not_applicable` non-runtime groups. This supersedes the v0.3.0 baseline at `5232b2c` (70.1%, 20,887 / 29,796). Recompilation snapshot (`docs/recompilation-manifest.json`, v0.4.1 clean build): 27,262 mapped functions, 128 partitions, 191 SEH functions, 3 EH continuations, 621 traps (0 in `.text`, 621 in library sections); build statistics, not a coverage percentage. See [docs/coverage-manifest.json](coverage-manifest.json) and [docs/dashboard/README.md](dashboard/README.md).
+- Not counted: `sdk-harness` is `untracked` (Linux-only, not built on Windows); `sdk-config`, `coverage-ci` and `docs` are `not_applicable` non-runtime groups. This supersedes the v0.3.0 baseline at `5232b2c` (70.1%, 20,887 / 29,796). Recompilation snapshot (`docs/recompilation-manifest.json`, v0.4.2 clean build): 27,262 mapped functions, 128 partitions, 191 SEH functions, 3 EH continuations, 621 traps (0 in `.text`, 621 in library sections); build statistics, not a coverage percentage. See [docs/coverage-manifest.json](coverage-manifest.json) and [docs/dashboard/README.md](dashboard/README.md).
 
 ## Other ports
 
@@ -89,6 +91,7 @@ Checked 2026-12-18; unchecked items are not audited here. `Matt-code-d/TheWarrio
 
 ## Release verification summary
 
+- v0.4.2: clean Release build from a fresh `git archive` extract 504/504, 0 errors, 79 warning lines, codegen counts unchanged; audio mixer regression 7 checks fail before / 53 pass after, existing audio/M4 suite 1,020/0; exact zip/tar.gz contents verified against each other and `host_pkg`, `SHA256SUMS.txt` matches, no forbidden files. Windows live gameplay was not re-run (same limitation as v0.4.1); audio by ear remains untested.
 - v0.4.1: clean Release build 504/504, 0 errors, 79 warning lines, 156 compared files byte-identical; archive layout and hashes checked. Linux launch layer verified in clean Ubuntu 24.04 containers (WineHQ 11.0, DXVK 3.2.1, vkd3d-proton 3.2, native `d3dcompiler_47`, Mesa 25.2.8 lavapipe software Vulkan, Xvfb 1280×720, PulseAudio null sink, ISOs read-only): ShellCheck 0.9.0 clean, mock suite 245/0, wrapper setup/error paths (including `--d3dcompiler47`, builtin rejection, umu caveat), EUR/USA first-run builds, title/tutorial/overlay, 50/60 Hz, HD movies, F5/F6 same session and relaunch, FSR + `present_look` `vivid`/`off`, DDS dump + `manifest.json`, PNG replacement pack, missing-native launch logging `E5000`. On the exact zip/tar.gz: 8 wrapper-launched sessions all `Exit (0)`/wrapper rc 0 with 0 shader compile failures, 34 files byte-identical between zip and tar.gz, ISO SHA-1s unchanged; PNG dump under Wine 11 logs `not written (0x80004001)` and leaves zero-byte `.png` placeholders plus `manifest.json` (use `texture_dump_format = 1` for DDS). Windows host behavior is unchanged from v0.4.0, so v0.4.0's Windows evidence applies.
 - v0.4.0 (code tree `65355c0`/`5c28e9b`): clean build 504/504; `PRESENT_HELPERS` 96/0, `SETTINGS_TEST` 180/0, `REGION_TEST` 78/0, `MOVIE_HD_TEST` 245/0, M0–M4/audio regressions pass. Exact archive: EUR-only build 36.12 s (42,851,840 bytes DLL, 0 errors), 50 Hz mean 49.58 Hz, F5 `quick.wrs` 2.25 s / 218,212,776 bytes; USA-only auto-detect, build 40.17 s, `CreateDevice 1280x720`, `_hd` opens `logo_hd.bik` (391,896 bytes), `plogo_hd.bik` (3,979,612 bytes), `l1_in_hd.bik` (66,178,888 bytes), 60 Hz mean 59.53 Hz, `settings_usa.toml` (`fps_cap = 60`, `movie_hd = true`), F5 `quick_usa.wrs` 2.28 s / 208,427,722 bytes; both dumps EUR default with HD redirect from the local USA ISO (wide fit `(0,0)-(640,480)`, 4:3 `(0,60)-(640,420)`), 6/6 HD cases, 5-session region switching, `--region` errors exited 1, cross-region snapshot loads rejected; all sessions exited 0 with 0 error-like lines. Independent live verification on `65355c0`: EUR 50 Hz mean 49.52 Hz; USA wide 16:9 60 Hz mean 59.47 Hz, 203/203 texture dumps; USA 4:3 stayed 640×480 with base `.bik` movies.
 - Limits: snapshot format 3 with an active redirected HD movie handle (unit-tested only), native `trailer_hd.bik` playback, folder-backed `movie_hd_source`, extracted `default.xbe` precedence/unknown-hash fallback (code review only), `--region usa` with no USA dump, full missions/minigames/cutscenes/long sessions, 4K/21:9/5:4 live, performance, audio by ear, gamepad and other GPUs were not exercised live. One non-reproduced startup access violation was seen once in a v0.4.0 archive test launch (`--region usa`, 800×600); it did not recur in 5/5 targeted reruns or the independent verifier's launches.

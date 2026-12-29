@@ -6,7 +6,10 @@
   "type": "recomp",
   "project": "The Warriors Recomp",
   "status": "released",
-  "targets": ["Windows", "Linux"],
+  "targets": [
+    "Windows",
+    "Linux"
+  ],
   "toolchain": "Xboxxberecomp",
   "approach": "Static recompilation of the original Xbox XBE to C++ with a D3D12 runtime, keyboard/mouse controls, PC prompts and FSR 1.0 present chain; on Linux the Windows host runs through an experimental Wine/Proton launch layer (linux/run-warriors.sh), not a native Linux build",
   "original": [
@@ -24,11 +27,20 @@
     }
   ],
   "maintainers": [
-    { "name": "nekiklokan", "link": "https://github.com/nekiklokan" }
+    {
+      "name": "nekiklokan",
+      "link": "https://github.com/nekiklokan"
+    }
   ],
   "links": [
-    { "label": "Website & progress tracker", "url": "https://nekiklokan.github.io/warriors-recomp/" },
-    { "label": "Coverage dashboard", "url": "https://nekiklokan.github.io/warriors-recomp/coverage/" }
+    {
+      "label": "Website & progress tracker",
+      "url": "https://nekiklokan.github.io/warriors-recomp/"
+    },
+    {
+      "label": "Coverage dashboard",
+      "url": "https://nekiklokan.github.io/warriors-recomp/coverage/"
+    }
   ],
-  "notes": "Public v0.4.1 alpha. One Warriors.exe runs European (PAL 50 Hz) and North American (USA/NTSC 60 Hz) Xbox dumps (Title ID 5454009B): PC keyboard/mouse, rewritten prompts, F5/F6 quick save/load, FSR 1.0 present chain, texture packs, USA 720p _hd movies (optional EUR redirect from your USA dump). v0.4.1 keeps the Windows host unchanged and adds an experimental Linux Wine/Proton launch layer (linux/run-warriors.sh; not native; needs native d3dcompiler_47; verified in software-Vulkan containers). Bring your own disc; real GPUs, Proton/umu, Steam Deck, audio by ear and full missions are untested."
+  "notes": "Public v0.4.2 alpha. One Warriors.exe runs European (PAL 50 Hz) and North American (USA/NTSC 60 Hz) Xbox dumps (Title ID 5454009B): PC keyboard/mouse, rewritten prompts, F5/F6 quick save/load, FSR 1.0 present chain, texture packs, USA 720p _hd movies (optional EUR redirect from your USA dump), and the experimental Linux Wine/Proton launch layer (linux/run-warriors.sh; not native). v0.4.2 fixes the PC DirectSound/XACT mixer cutting live/2D looping effects on XACT stops and muting new post-movie audio streams (issue #1). Bring your own disc; real GPUs, Proton/umu, Steam Deck, audio by ear and full missions are untested."
 }

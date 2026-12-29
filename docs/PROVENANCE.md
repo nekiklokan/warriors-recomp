@@ -42,18 +42,19 @@ The USA ISO was only ever opened read-only; no game data, `default.xbe`, generat
 
 ## What the release archive contains
 
-Release v0.4.1 (alpha / experimental) attaches:
+Release v0.4.2 (alpha / experimental) attaches:
 
-1. `Warriors-v0.4.1-host.zip`: 73,070,582 bytes, SHA-256 `c5ad096a04aa8e06ec41a190233ee3dc37df4b03c91c8e8ada73e46b612980b7`, 35 entries.
-2. `Warriors-v0.4.1-host.tar.gz`: 73,071,036 bytes, SHA-256 `bd540bf040d8e4492170cb2ca0446f142ca6cc64a6f1c7eec4cd259e560c97a6`, the same 34 files (deterministic tar + gzip, `linux/run-warriors.sh` mode 0755, fixed mtime/uid/gid).
-3. `SHA256SUMS.txt`: 187 bytes, CRLF, covering both archives (`bd540bf0…  Warriors-v0.4.1-host.tar.gz`, then `c5ad096a…  Warriors-v0.4.1-host.zip`).
+1. `Warriors-v0.4.2-host.zip`: 73,065,769 bytes, SHA-256 `79be85d97cc98c22d1d11d401df70dc25d86aff64a92187f81f8161b49c39752`, 35 entries.
+2. `Warriors-v0.4.2-host.tar.gz`: 73,066,384 bytes, SHA-256 `d782531ae10b31951db9997f47dc8a3c36fae81de23dbe0927003d5f3b2edf67`, the same 34 files (deterministic tar + gzip, `linux/run-warriors.sh` mode 0755, fixed mtime/uid/gid).
+3. `SHA256SUMS.txt`: 187 bytes, CRLF, covering both archives (`d782531a...  Warriors-v0.4.2-host.tar.gz`, then `79be85d9...  Warriors-v0.4.2-host.zip`).
 
-Contents: `Warriors.exe` (6,704,640 bytes, SHA-256 `a61c621cf938fad7a7ac7c7ab7e0528cb90a6d97990c0a8550f1a1e7fe5e4249`, a fresh rebuild of the unchanged v0.4.0 host code); `compiler/` without `work/` (rebuilt `xbe_recomp.exe` `e96c274592a9e406cd069510395d97c7cb9273b885bf22f0ed5c939d822a68a9`, `Warriors.lib` 61,002 bytes `37c7379529b58f74b971d3b36d9a978e7fb024c8427a470cf424eeef17002cb2`, `clang.exe`, `lld-link.exe`, XDK configs, headers, runtime DLLs); `fsr/` (`easu.hlsl`, `rcas.hlsl` SHA-256 `a048de2fc8c6e82bf0dfd08a98d31ca8efb89b35ebd9eb24ad3dcd6b5f3e5274`, `ffx_a.h`, `ffx_fsr1.h`); `linux/run-warriors.sh` (MIT, LF, mode 0644 in the zip, 0755 in the tar.gz) and `linux/README.md`; Visual C++ runtime DLLs; `language.cfg`; `settings.toml` (v0.4.0 EUR defaults: `fps_cap = 50`, `present_look = "auto"`, `upscaler = "off"`, `upscale_quality = "quality"`, `sharpness = 20`, `texture_pack_budget_mb = 1024`, `texture_dump_manifest = true`, `movie_hd = true`, `movie_hd_source = ""`); `LICENSE`, `LICENSES.md`, `THIRD_PARTY.txt`, `LLVM-LICENSE.txt`, `HOW_TO_RUN.md`; an empty `assets/` folder.
+Contents: `Warriors.exe` (6,705,664 bytes, SHA-256 `ceb8f78212d0210784ba8490bb8cf57a29a3a472464de6a6a2aacba5209f0662`, v0.4.1 Windows host plus the DirectSound/XACT mixer fix); `compiler/` without `work/` (`xbe_recomp.exe` 1,076,224 bytes `22a5f7ddbb5a22b3978fd0b963ad37ba3137e0029973b688177096d99ed5944e`, `Warriors.lib` 61,002 bytes `37c7379529b58f74b971d3b36d9a978e7fb024c8427a470cf424eeef17002cb2`, `clang.exe`, `lld-link.exe`, XDK configs, headers, runtime DLLs); `fsr/` (`easu.hlsl`, `rcas.hlsl` SHA-256 `a048de2fc8c6e82bf0dfd08a98d31ca8efb89b35ebd9eb24ad3dcd6b5f3e5274`, `ffx_a.h`, `ffx_fsr1.h`); `linux/run-warriors.sh` (MIT, LF, mode 0644 in the zip, 0755 in the tar.gz) and `linux/README.md`; Visual C++ runtime DLLs; `language.cfg`; `settings.toml` (v0.4.2 EUR defaults, same values as v0.4.1: `fps_cap = 50`, `present_look = "auto"`, `upscaler = "off"`, `upscale_quality = "quality"`, `sharpness = 20`, `texture_pack_budget_mb = 1024`, `texture_dump_manifest = true`, `movie_hd = true`, `movie_hd_source = ""`); `LICENSE`, `LICENSES.md`, `THIRD_PARTY.txt`, `LLVM-LICENSE.txt`, `HOW_TO_RUN.md`; an empty `assets/` folder.
 
 The archives do not contain `Warriors.dll`, generated C++, objects, XBE, ISO, WAD/BIK/audio files, movie data, textures, saves, drop-in DLLs (vkd3d-proton, DXVK), `winetricks`, Proton, Wine or any other third-party binary. The host builds `Warriors.dll` locally from the player's own dump on first start; Quick Save slots are created by F5; the USA `_hd` movies and optional EUR redirect read the player's own disc or movie files read-only; the Linux wrapper uses runtimes the user installs separately.
 
 Earlier archives (unchanged):
 
+- v0.4.1 (Linux Wine/Proton launch layer): `Warriors-v0.4.1-host.zip`, 73,070,582 bytes, SHA-256 `c5ad096a04aa8e06ec41a190233ee3dc37df4b03c91c8e8ada73e46b612980b7`, 35 entries; `Warriors-v0.4.1-host.tar.gz`, 73,071,036 bytes, SHA-256 `bd540bf040d8e4492170cb2ca0446f142ca6cc64a6f1c7eec4cd259e560c97a6`; `Warriors.exe` 6,704,640 bytes `a61c621cf938fad7a7ac7c7ab7e0528cb90a6d97990c0a8550f1a1e7fe5e4249`; `xbe_recomp.exe` `e96c274592a9e406cd069510395d97c7cb9273b885bf22f0ed5c939d822a68a9`.
 - v0.4.0: `Warriors-v0.4.0-host.zip`, 73,042,792 bytes, SHA-256 `f8607d785568c8e6ed4c42617bc722c4dced83e367c9f331323df1273bbe3b71`, 33 entries (same host-only layout without `linux/`; `SHA256SUMS.txt` 92 bytes; `Warriors.exe` 6,704,640 bytes `ceb95382f874e4413ad74f9d921951b4194857d25f74a578c82c3ca0ae973a61`; `xbe_recomp.exe` `3ece9409df02dde0b6f32054e0fee1c28c32ceb59c56388381f2f332383b8c7d`).
 - v0.3.0: `Warriors-v0.3.0-host.zip`, 72,931,540 bytes, SHA-256 `81b0c4007352aac202245a0a9996bdfdce399e10c823e937e9dcc3f5df2c861e`, 33 entries; EUR-only (`Warriors.exe` 6,407,168 bytes `e49d09883bd47c637bb24ee544536aaccb0c929abde0bdf23b7d39798bbdc58a`); tag/release `7008192` unchanged.
 
@@ -67,7 +68,7 @@ Earlier archives (unchanged):
 
 - *The Warriors* and all game content remain © Rockstar Games / Take-Two Interactive and related rights holders. This project is unofficial and unaffiliated.
 - The repository is source-only plus documentation captures and diagrams; there is no game data in Git.
-- The release archive is host/tooling only and is useless without a legally obtained Xbox disc. The v0.4.1 and v0.4.0 archives accept the European or North American retail disc from one executable (the v0.3.0 archive required the European disc); the optional EUR HD redirect and USA `_hd` movies read only the player's own local disc or movie files. The v0.4.1 archive adds only the MIT-licensed Linux launch scripts and docs; it bundles no third-party binaries, drop-in DLLs, Proton/Wine or game data.
+- The release archive is host/tooling only and is useless without a legally obtained Xbox disc. The v0.4.2, v0.4.1 and v0.4.0 archives accept the European or North American retail disc from one executable (the v0.3.0 archive required the European disc); the optional EUR HD redirect and USA `_hd` movies read only the player's own local disc or movie files. The v0.4.2 archive changes only the Windows host audio mixer since v0.4.1; it bundles no third-party binaries, drop-in DLLs, Proton/Wine or game data.
 - If a rights holder objects to documentation captures under `docs/media/` or `docs/site/media/`, those images can be removed without affecting the source or the host-only archive.
 
 ## Rollback

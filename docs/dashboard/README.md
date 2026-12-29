@@ -52,7 +52,7 @@ Limits: the 11 measured code/tool modules only, all `partial`. `xdk/bink.cpp` is
 
 ## Recompilation snapshot
 
-`coverage.json` copies a `recompilation` section from `docs/recompilation-manifest.json` (v0.4.1 clean build; Windows host unchanged from v0.4.0): EUR target Title ID `5454009B`, XBE SHA-1 `1126266F440762D00303760C23990C3278025797`, entry `00347897`, kernel thunk `0040FB20`; the accepted USA XBE (SHA-1 `fe246a74501cd10d2ce89ca5dbda5080d2b2edcc`) shares every section. Stats: 27,262 mapped functions, 128 partitions, 191 SEH functions, 3 EH continuations, 621 traps (0 in `.text`, 621 in library sections). Build statistics, not coverage. Headline: `Recompiled: 27,262 functions mapped · Coverage measurement: 90.5% measured`.
+`coverage.json` copies a `recompilation` section from `docs/recompilation-manifest.json` (v0.4.2 clean build; Windows host changed only in the DirectSound/XACT mixer since v0.4.1): EUR target Title ID `5454009B`, XBE SHA-1 `1126266F440762D00303760C23990C3278025797`, entry `00347897`, kernel thunk `0040FB20`; the accepted USA XBE (SHA-1 `fe246a74501cd10d2ce89ca5dbda5080d2b2edcc`) shares every section. Stats: 27,262 mapped functions, 128 partitions, 191 SEH functions, 3 EH continuations, 621 traps (0 in `.text`, 621 in library sections). Build statistics, not coverage. Headline: `Recompiled: 27,262 functions mapped · Coverage measurement: 90.5% measured`.
 
 Milestones come from git tags and `ROADMAP.md`; Graphics & Rendering, Audio Fixes, 100% Code Coverage and Native Playability remain not complete. The Pages workflow regenerates the data on deploy from the tagged commit.
 

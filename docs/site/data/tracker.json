@@ -4,9 +4,9 @@
     "project": "The Warriors Recomp",
     "game": "The Warriors — Original Xbox (EUR + USA)",
     "title_id": "5454009B",
-    "version": "v0.4.1",
-    "stage": "alpha · experimental Linux layer",
-    "snapshot": "2026-12-22",
+    "version": "v0.4.2",
+    "stage": "alpha · DirectSound/XACT audio fix",
+    "snapshot": "2026-12-29",
     "data_file": "docs/site/data/tracker.json",
     "source_note": "Single source for the tracker numbers and labels on this page. Checked items are backed by builds, harnesses or live runs; untested items have not been played or measured yet."
   },
@@ -27,9 +27,9 @@
       "sub": "auto-detect · --region eur|usa · per-region saves"
     },
     {
-      "value": "v0.4.1",
-      "label": "alpha · 2026-12-22",
-      "sub": "Windows x64 + experimental Linux Wine/Proton layer"
+      "value": "v0.4.2",
+      "label": "alpha · 2026-12-29",
+      "sub": "Windows x64 + DirectSound/XACT mixer fix + experimental Linux layer"
     }
   ],
   "overall": {
@@ -168,7 +168,7 @@
       "value": 0,
       "state": "untested",
       "state_label": "UNTESTED",
-      "note": "Not yet tested. Audio is covered by mixing logs and the 1,020/0 harness only; input verified here is keyboard/mouse; gamepad and system link are unverified."
+      "note": "Not yet tested by ear. v0.4.2 fixed the DirectSound/XACT mixer cutting live/2D loops and muting new post-movie streams; covered by a 53/0 regression harness and the 1,020/0 audio suite, but audio has not been listened to across the game. Gamepad and system link remain unverified."
     },
     {
       "id": "hardware-perf",
@@ -362,11 +362,11 @@
   "evidence": [
     {
       "id": "build",
-      "check": "Clean Release build (v0.4.1)",
+      "check": "Clean Release build (v0.4.2)",
       "result": "504 / 504 edges · 0 errors · 79 baseline warning lines",
       "status": "verified",
-      "status_label": "V0.4.1 BUILD",
-      "note": "Fresh git archive extract; 0 warnings in changed files; 156 compared source/config files byte-identical."
+      "status_label": "V0.4.2 BUILD",
+      "note": "Fresh git archive extract of the fixed tree; 0 warnings in changed audio files; codegen counts unchanged; audio mixer regression 53/0."
     },
     {
       "id": "m0",
@@ -402,11 +402,11 @@
     },
     {
       "id": "audio",
-      "check": "Audio harness (mixing logs only, not by ear)",
-      "result": "1,020 pass / 0 fail",
+      "check": "Audio suite + v0.4.2 mixer regression (tests/logs only, not by ear)",
+      "result": "1,020 pass / 0 fail + mixer regression 53/0",
       "status": "host",
-      "status_label": "V0.4.0 HOST",
-      "note": "DirectSound / DSP mixing checks; audio has not been listened to across the game."
+      "status_label": "V0.4.2 AUDIO",
+      "note": "Existing DirectSound/DSP audio suite re-run on the fixed audio object (1,020/0); new XACT Stop/loop/stream regression fails 7 checks on the old mixer and passes 53/53 after the fix. Audio has not been listened to across the game."
     },
     {
       "id": "present",
@@ -552,7 +552,13 @@
       "tag": "v0.4.1",
       "date": "2026-12-22",
       "highlight": "Experimental Linux Wine/Proton launch layer (not native) on the unchanged v0.4.0 Windows host.",
-      "url": "https://github.com/nekiklokan/warriors-recomp/releases/tag/v0.4.1",
+      "url": "https://github.com/nekiklokan/warriors-recomp/releases/tag/v0.4.1"
+    },
+    {
+      "tag": "v0.4.2",
+      "date": "2026-12-29",
+      "highlight": "DirectSound/XACT mixer fix (issue #1): XACT stops only soft-fade stale placed loops, 2D/live/unplaced loops stay, pause/mute/SetEG no longer hard-stop loops, and post-movie stream silence is scoped to streams that existed at movie end. Mixer regression 53/0, audio suite 1,020/0.",
+      "url": "https://github.com/nekiklokan/warriors-recomp/releases/tag/v0.4.2",
       "latest": true
     }
   ],
@@ -560,7 +566,7 @@
     {
       "id": "alpha",
       "title": "Alpha scope",
-      "text": "v0.4.1 is an alpha / experimental release. Verified play is title -> menus -> Coney Island tutorial plus focused graphics, movie, savestate and texture checks; not a finished port. Visual and audio quirks remain."
+      "text": "v0.4.2 is an alpha / experimental release. Verified play is title -> menus -> Coney Island tutorial plus focused graphics, movie, savestate and texture checks; v0.4.2's DirectSound/XACT mixer fix is covered by the regression harness and audio suite, not by ear. Not a finished port; visual and audio quirks remain."
     },
     {
       "id": "title-f5",
@@ -580,7 +586,7 @@
     {
       "id": "coverage-caveat",
       "title": "Coverage baseline caveat",
-      "text": "Coverage is measured on v0.4.1 code at commit 6a73d19: 28,689 / 31,698 mapped executable lines (90.5%) across 11 of 15 module groups, all 11 still partial, and includes the v0.4.x lines (region.cpp, movie_hd.cpp, texturepack.h). sdk-harness stays untracked (Linux-only), 3 non-runtime groups are not applicable, xdk/bink.cpp is 0/36 and some defensive/error and rare GPU paths remain uncovered. Full missions, cutscenes, long sessions, audio by ear, gamepad, real Linux GPU/Proton/Steam Deck and performance remain untested. Not 100% coverage and not a completion score."
+      "text": "Coverage is measured on v0.4.1 code at commit 6a73d19 (v0.4.2 changes only the DirectSound/XACT mixer and was not re-measured): 28,689 / 31,698 mapped executable lines (90.5%) across 11 of 15 module groups, all 11 still partial, and includes the v0.4.x lines (region.cpp, movie_hd.cpp, texturepack.h). sdk-harness stays untracked (Linux-only), 3 non-runtime groups are not applicable, xdk/bink.cpp is 0/36 and some defensive/error and rare GPU paths remain uncovered. Full missions, cutscenes, long sessions, audio by ear, gamepad, real Linux GPU/Proton/Steam Deck and performance remain untested. Not 100% coverage and not a completion score."
     },
     {
       "id": "milestones-open",
@@ -595,17 +601,17 @@
   ],
   "checksums": [
     {
-      "item": "Warriors-v0.4.1-host.zip",
+      "item": "Warriors-v0.4.2-host.zip",
       "algo": "SHA-256",
-      "value": "c5ad096a04aa8e06ec41a190233ee3dc37df4b03c91c8e8ada73e46b612980b7",
-      "meta": "73,070,582 bytes · 35 entries · Windows x64 host + compiler + fsr/ + linux/ launcher · no DLL, no game data",
+      "value": "79be85d97cc98c22d1d11d401df70dc25d86aff64a92187f81f8161b49c39752",
+      "meta": "73,065,769 bytes · 35 entries · Windows x64 host + compiler + fsr/ + linux/ launcher · no DLL, no game data",
       "copy": true
     },
     {
-      "item": "Warriors-v0.4.1-host.tar.gz",
+      "item": "Warriors-v0.4.2-host.tar.gz",
       "algo": "SHA-256",
-      "value": "bd540bf040d8e4492170cb2ca0446f142ca6cc64a6f1c7eec4cd259e560c97a6",
-      "meta": "73,071,036 bytes · same 34 files · linux/run-warriors.sh mode 0755",
+      "value": "d782531ae10b31951db9997f47dc8a3c36fae81de23dbe0927003d5f3b2edf67",
+      "meta": "73,066,384 bytes · same 34 files · linux/run-warriors.sh mode 0755",
       "copy": true
     },
     {
@@ -618,8 +624,8 @@
     {
       "item": "Warriors.exe (inside the archive)",
       "algo": "SHA-256",
-      "value": "a61c621cf938fad7a7ac7c7ab7e0528cb90a6d97990c0a8550f1a1e7fe5e4249",
-      "meta": "6,704,640 bytes · fresh v0.4.1 build of the unchanged v0.4.0 host code",
+      "value": "ceb8f78212d0210784ba8490bb8cf57a29a3a472464de6a6a2aacba5209f0662",
+      "meta": "6,705,664 bytes · v0.4.2 host: v0.4.1 + DirectSound/XACT mixer fix",
       "copy": true
     },
     {
