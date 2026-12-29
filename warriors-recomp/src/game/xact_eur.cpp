@@ -1,6 +1,6 @@
 // XACT SoundBank/SoundSource Stop wrappers (EUR and USA share the same DSOUND bytes and addresses).
-// Title Stop runs for cue bookkeeping; then retire mixin feeders left looping
-// (ambient beds hard-stop; music without a mix-in output is untouched).
+// Title Stop runs for cue bookkeeping; then soft-fade only stale placed mix-in feeders.
+// Live loops, 2D music/ambience beds and unplaced SFX loops are left untouched.
 
 #include <cstdint>
 
@@ -35,7 +35,7 @@ X86_FUNC(sub_003CE1D7) {
     static bool once = false;
     if (!once && BytesMatch(base, 0x003CE1D7, kStopBankSig, sizeof(kStopBankSig))) {
         once = true;
-        LOGR("xact: SoundBank_Stop @ 003CE1D7 → title Stop + placed-loop wind-down");
+        LOGR("xact: SoundBank_Stop @ 003CE1D7 → title Stop + stale placed-loop wind-down");
     }
     __imp__sub_003CE1D7(ctx, base);
     xdk::DirectSoundWindDownPlacedLoops();
@@ -46,7 +46,7 @@ X86_FUNC(sub_003CE3B7) {
     static bool once = false;
     if (!once && BytesMatch(base, 0x003CE3B7, kStopSrcSig, sizeof(kStopSrcSig))) {
         once = true;
-        LOGR("xact: SoundSource_Stop @ 003CE3B7 → title Stop + placed-loop wind-down");
+        LOGR("xact: SoundSource_Stop @ 003CE3B7 → title Stop + stale placed-loop wind-down");
     }
     __imp__sub_003CE3B7(ctx, base);
     xdk::DirectSoundWindDownPlacedLoops();

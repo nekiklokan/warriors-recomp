@@ -459,39 +459,51 @@ void HardStopLoop(Voice& v, const char* why) {
     v.eg_release_left = 0;
 }
 
-// After XACT Stop: hard-kill every looping mixin feeder. 2D beds with no mix-in output stay
-// (mass-reaping those restarted music every frame). Soft-fade left small SFX looping.
-void WindDownPlacedLoopsLocked() {
-    int n = 0;
-    for (auto& [obj, v] : g_voices) {
-        if (!v.playing || !v.looping || v.stream || !v.output) continue;
-        HardStopLoop(v, "xact-stop mixin");
-        n++;
-        (void)obj;
-    }
-    if (n) LOGR("dsound: WindDownPlacedLoops stopped %d looping feeder(s)", n);
+// A looping feeder is placed when it or its mix-in bus rides world position / XACT VoiceData.
+// Only placed feeders are host-retired: 2D beds and ordinary SFX loops are owned by XACT Stop/volume.
+bool PlacedMixinLoop(const Voice& v) {
+    if (!v.output) return false;
+    auto it = g_voices.find(v.output);
+    if (it == g_voices.end() || !it->second.mixin()) return false;
+    return BusIsPlaced(it->second) || BusIsPlaced(v);
 }
 
 // Title often abandons placed ambients without Stop (source leaves, cue table cleared in guest
-// XACT we do not own). No host touch for a few seconds → retire the feeder.
-void ReapStaleMixinLoopsLocked() {
-    constexpr int64_t kStaleMs = 2800;
-    constexpr uint32_t kLargeBed = 120000;
+// XACT we do not own). No host touch for a few seconds → fade the feeder out; live XACT voices
+// refresh their position / VoiceData every frame and stay untouched here.
+constexpr int64_t kStaleLoopMs = 2800;
+
+// After XACT SoundBank/SoundSource Stop: only retire already-stale placed loops (soft-fade).
+// Release loops touched by live cues stay audible; 2D beds and unplaced SFX loops are never cut.
+void WindDownPlacedLoopsLocked() {
     const int64_t now = NowMs();
     int n = 0;
     for (auto& [obj, v] : g_voices) {
         if (!v.playing || !v.looping || v.stream || !v.output) continue;
-        if (v.touch_ms == 0 || now - v.touch_ms < kStaleMs) continue;
-        auto it = g_voices.find(v.output);
-        const bool orphan = it == g_voices.end() || !it->second.mixin();
-        const bool placed = !orphan && (BusIsPlaced(it->second) || BusIsPlaced(v));
-        const bool large = v.bytes >= kLargeBed;
-        if (!orphan && !placed && !large) continue;
-        HardStopLoop(v, "stale mixin loop");
+        if (!PlacedMixinLoop(v)) continue;
+        if (v.touch_ms != 0 && now - v.touch_ms < kStaleLoopMs) continue;
+        BeginSoftRelease(v, "xact-stop placed loop");
         n++;
         (void)obj;
     }
-    if (n) LOGR("dsound: ReapStaleMixinLoops stopped %d", n);
+    if (n) LOGR("dsound: WindDownPlacedLoops releasing %d stale placed feeder(s)", n);
+}
+
+void ReapStaleMixinLoopsLocked() {
+    const int64_t now = NowMs();
+    int n = 0;
+    for (auto& [obj, v] : g_voices) {
+        if (!v.playing || !v.looping || v.stream || !v.output) continue;
+        if (v.touch_ms == 0 || now - v.touch_ms < kStaleLoopMs) continue;
+        auto it = g_voices.find(v.output);
+        const bool orphan = it == g_voices.end() || !it->second.mixin();
+        if (!orphan && !PlacedMixinLoop(v)) continue;
+        if (orphan) HardStopLoop(v, "stale mixin loop");
+        else BeginSoftRelease(v, "stale placed loop");
+        n++;
+        (void)obj;
+    }
+    if (n) LOGR("dsound: ReapStaleMixinLoops releasing %d", n);
 }
 
 void StopSiblingMixinLoopers(Voice& self) {
@@ -499,10 +511,8 @@ void StopSiblingMixinLoopers(Voice& self) {
     for (auto& [obj, o] : g_voices) {
         if (obj == self.obj || o.stream) continue;
         if (o.output == self.output && o.playing && o.looping) {
-            o.playing = false;
-            o.looping = false;
-            o.eg_release_left = 0;
-            LOGR("dsound: stop sibling loop obj=%08X (mixin %08X retaken by %08X)", obj, self.output, self.obj);
+            BeginSoftRelease(o, "sibling loop on retaken mixin");
+            LOGR("dsound: fade sibling loop obj=%08X (mixin %08X retaken by %08X)", obj, self.output, self.obj);
         }
     }
 }
@@ -984,10 +994,12 @@ void Render(float* out, uint32_t frames) {
     static std::vector<float> bins;  // the output thread alone renders
     bins.assign(size_t(frames) * kBins, 0.0f);
     std::lock_guard<std::recursive_mutex> lock(g_lock);
-    // Only drop late Bink stream packets briefly — do not mute the in-engine cutscene that follows.
+    // Only drop late Bink packets on streams that existed at SilenceAll; new streams created after
+    // the movie (in-engine dialogue, commentary, music) must play immediately.
     if (SilenceActive()) {
+        const uint32_t gen = g_silence_gen.load(std::memory_order_relaxed);
         for (auto& [obj, v] : g_voices) {
-            if (!v.stream || v.packets.empty()) continue;
+            if (!v.stream || v.silence_gen != gen || v.packets.empty()) continue;
             v.packets.clear();
             v.pos = 0;
             Deactivate(v);
@@ -1568,20 +1580,12 @@ BUFFER(Pause, 2) {
     }
     v.paused = a[1] == 1;
     v.sync = a[1] == 2;
-    // XACT PAUSENOACTIVATE on a looping mixin feeder — treat as stop so the bed cannot resume alone.
-    if (a[1] == 1 && v.playing && v.looping && !v.stream && v.output) {
-        v.playing = false;
-        v.looping = false;
-        v.eg_release_left = 0;
-        v.paused = false;
-        LOGR("dsound: Pause→stop looping feeder obj=%08X out=%08X", v.obj, v.output);
-    }
     return 0;
 }
 // Full EG curves are not modelled; a SetEG on an active loop starts a short soft stop (XACT release).
 BUFFER(SetEG, 2) {
     if (v.playing && v.looping && !v.stream) {
-        HardStopLoop(v, "SetEG");
+        BeginSoftRelease(v, "SetEG");
     } else if (WatchTake(g_watch_eg_logs, 80, v) || (AudioWatchActive() && WatchInteresting(v))) {
         int n = g_watch_eg_logs.load(std::memory_order_relaxed);
         LOGR("dsound: SetEG obj=%08X eg=%08X play=%d loop=%d vol=%.3f (watch #%d)", v.obj, a[1],
@@ -1637,9 +1641,12 @@ BUFFER(SetVolume, 2) {
     v.volume = Db(v.volume_mb);
     TouchVoice(v);
     if (v.mixin()) TouchMixinFeeders(v.obj);
-    // Title often mutes a looping feeder instead of Stop — treat floor silence as a release.
+    // Title often mutes a looping feeder instead of Stop: fade it out, but a quick unmute before the
+    // release finishes keeps it looping. 2D beds are left to XACT's own Stop.
     if (v.playing && v.looping && !v.stream && v.volume_mb <= -10000 && prev_mb > -10000)
-        HardStopLoop(v, "SetVolume mute");
+        BeginSoftRelease(v, "SetVolume mute");
+    else if (v.playing && v.looping && !v.stream && v.eg_release_left && v.volume_mb > -10000 && prev_mb <= -10000)
+        v.eg_release_left = 0;
 
     if (WatchTake(g_watch_vol_logs, 120, v) || (AudioWatchActive() && WatchInteresting(v) && prev_mb != v.volume_mb)) {
         int n = g_watch_vol_logs.load(std::memory_order_relaxed);
@@ -1821,8 +1828,9 @@ STREAM(Process, 3) {
     uint32_t in = a[1];
     if (!in) return 0;
     Packet pk{R32(in), R32(in + 4), R32(in + 8), R32(in + 12), R32(in + 16)};
-    // Movie just ended/skipped: acknowledge packets but do not mix them (stops Bink audio bleed).
-    if (SilenceActive()) {
+    // Movie just ended/skipped: acknowledge leftover packets on streams that existed at SilenceAll
+    // (stops Bink audio bleed) without muting streams created afterwards.
+    if (SilenceActive() && v.silence_gen && v.silence_gen == g_silence_gen.load(std::memory_order_relaxed)) {
         if (pk.completed_ptr) W32(pk.completed_ptr, 1);
         if (pk.status_ptr) W32(pk.status_ptr, kFlushed);
         return 0;

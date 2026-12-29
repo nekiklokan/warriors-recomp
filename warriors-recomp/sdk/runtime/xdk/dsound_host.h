@@ -15,8 +15,8 @@ namespace xdk {
 // DirectSound stream cannot keep mixing under the next scene.
 void DirectSoundSilenceAll();
 
-// After XACT SoundBank/SoundSource Stop: soft-fade looping feeders that ride a placed
-// (3D / VoiceData) mix-in. Leaves 2D beds alone so music is not chopped and restarted.
+// After XACT SoundBank/SoundSource Stop: soft-fade only stale looping feeders that ride a placed
+// (3D / VoiceData) mix-in. Live loops, 2D beds and unplaced SFX loops are left alone.
 void DirectSoundWindDownPlacedLoops();
 
 // F8 / diag: log Play/Stop/Pause + mixer snapshots (incl. all looping buffers) for `ms`.
