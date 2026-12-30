@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.4.2 ? 2026-12-29 (alpha / experimental)
+## v0.4.2 - 2026-12-29 (alpha / experimental)
 
 Small Windows host audio fix on top of v0.4.1. One `Warriors.exe` still runs both EUR (PAL 50 Hz) and USA (NTSC 60 Hz) retail dumps, with the v0.4.1 Linux Wine/Proton launch layer (unchanged), Quick Save / Quick Load (F5/F6), FSR 1.0 present chain, texture packs, HD movies and PC prompts/overlay. No game code, generated C++, XBE, input, graphics, savestate or Linux wrapper code changed in v0.4.2. Archives: `Warriors-v0.4.2-host.zip` 73,065,769 bytes SHA-256 `79be85d97cc98c22d1d11d401df70dc25d86aff64a92187f81f8161b49c39752`; `Warriors-v0.4.2-host.tar.gz` 73,066,384 bytes SHA-256 `d782531ae10b31951db9997f47dc8a3c36fae81de23dbe0927003d5f3b2edf67`; `SHA256SUMS.txt` 187 bytes CRLF.
 
