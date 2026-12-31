@@ -157,8 +157,10 @@ void WorkerLoop(OutputState* st) {
         LOGE("audio: output sink failed");
     }
     constexpr uint32_t kFrames = kRate / 100;
-    constexpr uint32_t kMinQueued = 3;
-    constexpr uint32_t kMaxQueued = 10;
+    // 60 ms of headroom (was 30 ms): multiplayer/large-scene load can delay the worker long
+    // enough to underrun XAudio2, which drops audio mid-effect.
+    constexpr uint32_t kMinQueued = 6;
+    constexpr uint32_t kMaxQueued = 16;
     constexpr uint32_t kSlots = kMaxQueued + 1;
     std::vector<float> bufs(kSlots * kFrames * 2);
     uint32_t n = 0, depth = kMinQueued;

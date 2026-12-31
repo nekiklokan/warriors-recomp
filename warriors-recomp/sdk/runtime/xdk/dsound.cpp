@@ -209,8 +209,12 @@ struct Voice {
     int16_t decoded[2][65 * 8];
     // SilenceAll stamps this; Play after a stamp shows cutscene buffers resurrecting under gameplay.
     uint32_t silence_gen = 0;
-    // SetEG while looping: short soft release then stop (console envelopes not fully modelled).
+    // DSENVELOPEDESC release phase: eg_release_frames is the configured release length in
+    // frames (0 = default ~0.25 s); eg_release_left/eg_release_total drive the fade.
     uint32_t eg_release_left = 0;
+    uint32_t eg_release_total = 0;   // host-only, not serialized
+    uint32_t eg_release_frames = 0;  // host-only, from SetEG dwRelease * 512 samples
+    bool release_flush = false;      // stream FlushEx envelope release awaiting flush
     // Last host touch (Play / vol / 3D / pos). Stale placed mixin loops get reaped — title often
     // drops them without Buffer_Stop.
     int64_t touch_ms = 0;
@@ -428,22 +432,45 @@ void TouchMixinFeeders(uint32_t mixin) {
     }
 }
 
+void BeginSoftRelease(Voice& v, const char* why, uint32_t frames = 12000);
+
+// DSENVELOPEDESC (XDK): dwEG 0, dwMode 4, dwDelay 8, dwAttack 12, dwHold 16, dwDecay 20,
+// dwRelease 24 (in 512-sample blocks), dwSustain 28. Only the release length matters here.
+void StoreEnvelope(Voice& v, uint32_t desc) {
+    if (!desc) return;
+    uint32_t blocks = std::min<uint32_t>(R32(desc + 24), 4095u);
+    uint64_t frames = uint64_t(blocks) * 512u;
+    v.eg_release_frames = uint32_t(std::min<uint64_t>(frames, 48000ull * 30ull));
+}
+
+uint32_t EnvelopeReleaseFrames(const Voice& v) {
+    return v.eg_release_frames ? v.eg_release_frames : 12000u;
+}
+
 void StopFeedersOf(uint32_t mixin) {
     if (!mixin) return;
     for (auto& [obj, o] : g_voices) {
         if (o.output != mixin || !o.playing) continue;
-        o.playing = false;
-        o.looping = false;
-        o.eg_release_left = 0;
-        LOGR("dsound: stop feeder obj=%08X (mixin %08X stopped)", obj, mixin);
+        if (o.stream) {
+            o.hold = true;
+            o.eg_release_left = 0;
+            o.eg_release_total = 0;
+            o.release_flush = false;
+            LOGR("dsound: stop stream feeder obj=%08X (mixin %08X stopped)", obj, mixin);
+        } else {
+            BeginSoftRelease(o, "mixin stopped");
+            (void)obj;
+        }
     }
 }
 
-void BeginSoftRelease(Voice& v, const char* why) {
+void BeginSoftRelease(Voice& v, const char* why, uint32_t frames) {
     if (!v.playing || v.stream) return;
     if (v.eg_release_left) return;
-    v.eg_release_left = 12000;  // ~0.25 s @ 48 kHz
-    LOGR("dsound: soft-release obj=%08X bytes=%u out=%08X (%s)", v.obj, v.bytes, v.output, why);
+    if (!frames) frames = 1;
+    v.eg_release_left = frames;
+    v.eg_release_total = frames;
+    LOGR("dsound: soft-release obj=%08X bytes=%u out=%08X frames=%u (%s)", v.obj, v.bytes, v.output, frames, why);
 }
 
 bool BusIsPlaced(const Voice& bus) {
@@ -457,6 +484,8 @@ void HardStopLoop(Voice& v, const char* why) {
     v.playing = false;
     v.looping = false;
     v.eg_release_left = 0;
+    v.eg_release_total = 0;
+    v.release_flush = false;
 }
 
 // A looping feeder is placed when it or its mix-in bus rides world position / XACT VoiceData.
@@ -810,6 +839,9 @@ void FlushStream(Voice& v) {
     v.packets.clear();
     v.pos = 0;
     v.flushing = false;
+    v.eg_release_left = 0;
+    v.eg_release_total = 0;
+    v.release_flush = false;
     // hold stays until Pause(0) — same as console PAUSENOACTIVATE after XACT Stop
     for (auto it = g_done.begin(); it != g_done.end();) {
         if (it->voice != v.obj) {
@@ -912,16 +944,27 @@ void MixVoice(Voice& v, float* bins, uint32_t frames, Voice* to) {
         if (!std::isfinite(send_to)) send_to = 0.0f;
     }
     if (v.eg_release_left) {
-        float fade = std::clamp(v.eg_release_left / 12000.f, 0.f, 1.f);
+        uint32_t total = v.eg_release_total ? v.eg_release_total : 12000u;
+        float fade = std::clamp(float(v.eg_release_left) / float(total), 0.f, 1.f);
         for (auto& row : target.bin)
             for (float& g : row) g *= fade;
         send_to *= fade;
-        if (v.eg_release_left > frames)
+        if (v.eg_release_left > frames) {
             v.eg_release_left -= frames;
-        else {
+        } else {
             v.eg_release_left = 0;
-            v.playing = false;
-            v.looping = false;
+            v.eg_release_total = 0;
+            if (v.stream) {
+                if (v.release_flush) {
+                    v.release_flush = false;
+                    v.hold = true;
+                    v.flushing = true;
+                }
+            } else {
+                v.playing = false;
+                v.looping = false;
+                if (v.mixin()) StopFeedersOf(v.obj);
+            }
         }
     }
     if (!v.has_gain) {
@@ -1530,6 +1573,8 @@ BUFFER(Play, 4) {
     v.playing = true;
     v.looping = a[3] & 1;
     v.eg_release_left = 0;
+    v.eg_release_total = 0;
+    v.release_flush = false;
     if (a[3] & 2) v.pos = 0;
     v.sync = a[3] & 4;
     TouchVoice(v);
@@ -1555,19 +1600,29 @@ BUFFER(Stop, 1) {
     v.playing = false;
     v.looping = false;
     v.eg_release_left = 0;
+    v.eg_release_total = 0;
+    v.release_flush = false;
     if (v.mixin()) StopFeedersOf(v.obj);
     return 0;
 }
-// (this, time low, time high, flags): stops now, the release envelope is not reproduced
+// (this, time low, time high, flags): flags 1 = ENVELOPE release, 2 = stop loop and release waveform.
 BUFFER(StopEx, 4) {
+    const uint32_t flags = a[3];
     if (WatchTake(g_watch_stop_logs, 120, v) || (AudioWatchActive() && WatchInteresting(v))) {
         int n = g_watch_stop_logs.load(std::memory_order_relaxed);
-        LOGR("dsound: StopEx obj=%08X was_play=%d loop=%d pos=%.0f (watch #%d)", v.obj, v.playing ? 1 : 0,
-             v.looping ? 1 : 0, v.pos, n);
+        LOGR("dsound: StopEx obj=%08X was_play=%d loop=%d pos=%.0f flags=%X (watch #%d)", v.obj, v.playing ? 1 : 0,
+             v.looping ? 1 : 0, v.pos, flags, n);
+    }
+    if ((flags & 1u) && v.playing && !v.stream) {
+        if (flags & 2u) v.looping = false;
+        BeginSoftRelease(v, "StopEx envelope", EnvelopeReleaseFrames(v));
+        return 0;
     }
     v.playing = false;
     v.looping = false;
     v.eg_release_left = 0;
+    v.eg_release_total = 0;
+    v.release_flush = false;
     if (v.mixin()) StopFeedersOf(v.obj);
     return 0;
 }
@@ -1582,14 +1637,14 @@ BUFFER(Pause, 2) {
     v.sync = a[1] == 2;
     return 0;
 }
-// Full EG curves are not modelled; a SetEG on an active loop starts a short soft stop (XACT release).
+// Full EG curves are not modelled; SetEG stores the release length for a later StopEx envelope /
+// FlushEx release. It must not stop or fade an active voice on its own.
 BUFFER(SetEG, 2) {
-    if (v.playing && v.looping && !v.stream) {
-        BeginSoftRelease(v, "SetEG");
-    } else if (WatchTake(g_watch_eg_logs, 80, v) || (AudioWatchActive() && WatchInteresting(v))) {
+    StoreEnvelope(v, a[1]);
+    if (WatchTake(g_watch_eg_logs, 80, v) || (AudioWatchActive() && WatchInteresting(v))) {
         int n = g_watch_eg_logs.load(std::memory_order_relaxed);
-        LOGR("dsound: SetEG obj=%08X eg=%08X play=%d loop=%d vol=%.3f (watch #%d)", v.obj, a[1],
-             v.playing ? 1 : 0, v.looping ? 1 : 0, v.volume, n);
+        LOGR("dsound: SetEG obj=%08X eg=%08X release_blocks=%u play=%d loop=%d vol=%.3f (watch #%d)", v.obj, a[1],
+             a[1] ? R32(a[1] + 24) : 0, v.playing ? 1 : 0, v.looping ? 1 : 0, v.volume, n);
     }
     return 0;
 }
@@ -1641,12 +1696,7 @@ BUFFER(SetVolume, 2) {
     v.volume = Db(v.volume_mb);
     TouchVoice(v);
     if (v.mixin()) TouchMixinFeeders(v.obj);
-    // Title often mutes a looping feeder instead of Stop: fade it out, but a quick unmute before the
-    // release finishes keeps it looping. 2D beds are left to XACT's own Stop.
-    if (v.playing && v.looping && !v.stream && v.volume_mb <= -10000 && prev_mb > -10000)
-        BeginSoftRelease(v, "SetVolume mute");
-    else if (v.playing && v.looping && !v.stream && v.eg_release_left && v.volume_mb > -10000 && prev_mb <= -10000)
-        v.eg_release_left = 0;
+    // Muting is just volume 0: keep the voice alive so a later unmute resumes the loop.
 
     if (WatchTake(g_watch_vol_logs, 120, v) || (AudioWatchActive() && WatchInteresting(v) && prev_mb != v.volume_mb)) {
         int n = g_watch_vol_logs.load(std::memory_order_relaxed);
@@ -1862,9 +1912,28 @@ STREAM(FlushEx, 4) {
         return 0;
     }
     bool live = Live(v);
-    // Envelope release (flag 4) not modelled yet — still hold + async flush like a hard stop.
+    if (v.release_flush) return 0;  // earlier FlushEx(1) after ENVELOPE must not cut the release short
+    if (flags & 6u) {  // DSSTREAMFLUSHEX_ENVELOPE(2) / ENVELOPE2(4): release before the async flush
+        if (!live) {
+            v.hold = true;
+            return 0;
+        }
+        v.hold = false;  // still audible during the release
+        if (!v.eg_release_left) {
+            uint32_t frames = EnvelopeReleaseFrames(v);
+            v.eg_release_left = frames ? frames : 1;
+            v.eg_release_total = v.eg_release_left;
+        }
+        v.release_flush = true;
+        if (AudioWatchActive()) {
+            int n = g_watch_stop_logs.fetch_add(1, std::memory_order_relaxed);
+            if (n < 40)
+                LOGR("dsound: FlushEx release obj=%08X flags=%u frames=%u pkts=%zu (watch #%d)", v.obj, flags,
+                     v.eg_release_left, v.packets.size(), n);
+        }
+        return 0;
+    }
     v.hold = true;
-    if ((flags & 4) && !live) return 0;
     v.flushing = true;
     if (AudioWatchActive()) {
         int n = g_watch_stop_logs.fetch_add(1, std::memory_order_relaxed);
@@ -1916,8 +1985,12 @@ STREAM(SetFrequency, 2) {
     return 0;
 }
 STREAM(SetFilter, 2) { return 0; }
-// the library's own writes voice registers a host stream does not have; envelopes are not played
-HLE_STDCALL(IDirectSoundStream_SetEG, 2) { return 0; }
+// Store the envelope release length for stream FlushEx ENVELOPE paths (full EG curves not modelled).
+HLE_STDCALL(IDirectSoundStream_SetEG, 2) {
+    std::lock_guard<std::recursive_mutex> lock(g_lock);
+    if (Voice* v = Find(a[0])) StoreEnvelope(*v, a[1]);
+    return 0;
+}
 STREAM(SetHeadroom, 2) {
     v.headroom = Db(-int32_t(a[1]));
     return 0;
@@ -1974,6 +2047,8 @@ void DirectSoundSilenceAll() {
         v.playing = false;
         v.looping = false;
         v.eg_release_left = 0;
+        v.eg_release_total = 0;
+        v.release_flush = false;
         v.paused = false;
         v.sync = false;
         v.pos = 0;
@@ -2333,6 +2408,7 @@ bool ReadVoice(state::SnapshotReader& r, Voice& v, const mem::GuestMemoryMap* ma
     r.Raw(v.decoded, sizeof(v.decoded));
     v.silence_gen = r.U32();
     v.eg_release_left = r.U32();
+    v.eg_release_total = v.eg_release_left;  // host-only fade bookkeeping; snapshot stores only the remaining frames
     r.Raw(&v.touch_ms, sizeof(v.touch_ms));
     if (!v.obj || !committed(v.obj, 4)) return fail("DirectSound voice object address is not committed");
     if (map) {
