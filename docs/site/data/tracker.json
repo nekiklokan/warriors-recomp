@@ -19,7 +19,7 @@
     {
       "value": "90.5%",
       "label": "LLVM line coverage",
-      "sub": "28,689 / 31,698 lines · 11 of 15 groups · 6a73d19"
+      "sub": "28,689 / 31,698 lines · 11 of 15 groups · af519e6"
     },
     {
       "value": "1 exe",
@@ -36,7 +36,7 @@
     "percent": 76,
     "label": "Weighted workstream tracker",
     "summary": "7 of 10 workstreams verified · 3 untested",
-    "note": "Weighted from the ten workstreams below: a verified workstream counts its full weight, an untested one counts 0% until a verification run covers it. Separate from the 90.5% LLVM line-coverage baseline (28,689 / 31,698 lines, 11 of 15 groups, all partial, commit 6a73d19; sdk-harness untracked)."
+    "note": "Weighted from the ten workstreams below: a verified workstream counts its full weight, an untested one counts 0% until a verification run covers it. Separate from the 90.5% LLVM line-coverage baseline (28,689 / 31,698 lines, 11 of 15 groups, all partial, commit af519e6; sdk-harness untracked)."
   },
   "stats": [
     {
@@ -59,7 +59,7 @@
       "id": "coverage",
       "label": "Coverage baseline",
       "value": "90.5%",
-      "detail": "28,689 / 31,698 lines · 11 of 15 groups measured · v0.4.1 code at 6a73d19 · all 11 modules partial; sdk-harness untracked.",
+      "detail": "28,689 / 31,698 lines · 11 of 15 groups measured · v0.4.1 code at af519e6 · all 11 modules partial; sdk-harness untracked.",
       "state": "baseline",
       "state_label": "BASELINE"
     },
@@ -300,7 +300,7 @@
     },
     {
       "id": "coverage_baseline",
-      "label": "LLVM line-coverage baseline measured on v0.4.1 code (6a73d19)",
+      "label": "LLVM line-coverage baseline measured on v0.4.1 code (af519e6)",
       "state": "verified",
       "note": "28,689 / 31,698 executable lines (90.5%) across 11 of 15 tracked groups, all partial · 3 non-runtime groups not applicable, sdk-harness untracked · fresh instrumented live host (71 real Windows sessions) + harnesses + baseline tool runs and the 55-case extra tools suite · includes v0.4.x lines (region.cpp 60/60, movie_hd.cpp 508/531, texturepack.h 451/460) · not 100%; full game, audio by ear, gamepad, real Linux GPU/Steam Deck and performance untested."
     },
@@ -506,7 +506,7 @@
     },
     {
       "id": "coverage_baseline",
-      "check": "LLVM coverage baseline (commit 6a73d19, v0.4.1 code)",
+      "check": "LLVM coverage baseline (commit af519e6, v0.4.1 code)",
       "result": "28,689 / 31,698 lines · 90.5% · 11 of 15 groups",
       "status": "baseline",
       "status_label": "BASELINE",
@@ -553,7 +553,7 @@
     {
       "tag": "v0.4.0",
       "date": "2026-12-21",
-      "highlight": "One Warriors.exe for EUR + USA, USA 720p _hd movies, EUR HD redirect, Phase 2 texture pipeline and the initial 70.1% coverage baseline (v0.3.0 code at 5232b2c; superseded by the 90.5% baseline at 6a73d19).",
+      "highlight": "One Warriors.exe for EUR + USA, USA 720p _hd movies, EUR HD redirect, Phase 2 texture pipeline and the initial 70.1% coverage baseline (v0.3.0 code at 2e79854; superseded by the 90.5% baseline at af519e6).",
       "url": "https://github.com/nekiklokan/warriors-recomp/releases/tag/v0.4.0"
     },
     {
@@ -594,7 +594,7 @@
     {
       "id": "coverage-caveat",
       "title": "Coverage baseline caveat",
-      "text": "Coverage is measured on v0.4.1 code at commit 6a73d19 (v0.4.2 changes only the DirectSound/XACT mixer and was not re-measured): 28,689 / 31,698 mapped executable lines (90.5%) across 11 of 15 module groups, all 11 still partial, and includes the v0.4.x lines (region.cpp, movie_hd.cpp, texturepack.h). sdk-harness stays untracked (Linux-only), 3 non-runtime groups are not applicable, xdk/bink.cpp is 0/36 and some defensive/error and rare GPU paths remain uncovered. Full missions, cutscenes, long sessions, audio by ear, gamepad, real Linux GPU/Proton/Steam Deck and performance remain untested. Not 100% coverage and not a completion score."
+      "text": "Coverage is measured on v0.4.1 code at commit af519e6 (v0.4.2 changes only the DirectSound/XACT mixer and was not re-measured): 28,689 / 31,698 mapped executable lines (90.5%) across 11 of 15 module groups, all 11 still partial, and includes the v0.4.x lines (region.cpp, movie_hd.cpp, texturepack.h). sdk-harness stays untracked (Linux-only), 3 non-runtime groups are not applicable, xdk/bink.cpp is 0/36 and some defensive/error and rare GPU paths remain uncovered. Full missions, cutscenes, long sessions, audio by ear, gamepad, real Linux GPU/Proton/Steam Deck and performance remain untested. Not 100% coverage and not a completion score."
     },
     {
       "id": "milestones-open",
